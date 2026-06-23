@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kudrant Lab — Database Links Made Easy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--dark:#12141C;--dark2:#1E2130;--cyan:#43C6DB;--cyan-d:#2A9DB0;--coral:#E76F51;--amber:#F4A261;--amber-d:#C8860A;--green:#2E7D52;--off:#F8F9FC;--card:#FFFFFF;--border:#E4E6ED;--gray:#5A5C6B;--lgray:#9A9CAB;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',sans-serif;--mono:'DM Mono','Courier New',monospace}
+body{font-family:var(--sans);background:var(--off);color:var(--gray);line-height:1.7;font-size:16px}
+.container{max-width:880px;margin:0 auto;padding:20px 16px}
+.hero{background:var(--dark);color:#fff;padding:48px 32px;text-align:center;border-radius:0 0 14px 14px;border-top:5px solid var(--cyan)}
+.hero .badge{display:inline-block;background:var(--cyan-d);color:#fff;font-size:0.75em;font-weight:700;padding:4px 14px;border-radius:4px;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-family:var(--serif);font-size:2.2em;margin-bottom:8px}
+.hero .sub{color:var(--cyan);font-size:1.05em;margin-bottom:4px}
+.hero .meta{color:var(--lgray);font-size:0.88em}
+.intro{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px 28px;margin:28px 0}
+.intro p{margin-bottom:10px;font-size:0.95em}.intro strong{color:var(--dark)}
+.section{margin:32px 0}
+.sec-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.sec-num{background:var(--dark);color:var(--cyan);font-family:var(--serif);font-size:1.8em;font-weight:700;width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.sec-info h2{font-family:var(--serif);font-size:1.35em;color:var(--dark)}
+.sec-info .note{font-size:0.82em;color:var(--cyan-d);font-weight:600}
+.sec-body{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.sec-why{padding:18px 24px;font-size:0.93em;border-bottom:1px solid var(--border)}.sec-why strong{color:var(--dark)}
+.sql-block{background:var(--dark);padding:20px 24px;position:relative}
+.sql-block+.sql-block{border-top:1px solid #2a2d3a}
+.sql-label{font-size:0.72em;font-weight:700;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.sql-code{font-family:var(--mono);font-size:0.88em;color:#E0E4EC;line-height:1.8;white-space:pre-wrap;word-wrap:break-word}
+.sql-code .kw{color:var(--cyan)}.sql-code .fn{color:var(--amber)}.sql-code .str{color:#8BC38B}.sql-code .cm{color:#6B7394;font-style:italic}
+.sec-result{padding:16px 24px;border-top:1px solid var(--border);background:#F6F8FA}
+.sec-result .result-label{font-size:0.78em;font-weight:700;color:var(--amber-d);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.sec-result p{font-size:0.9em;color:var(--gray)}
+.sec-action{padding:14px 24px;border-top:1px solid var(--border);display:flex;gap:20px;flex-wrap:wrap}
+.action-do,.action-dont{flex:1;min-width:200px;padding:8px 0}
+.action-do .tag{color:var(--green);font-weight:700;font-size:0.8em;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.action-dont .tag{color:var(--coral);font-weight:700;font-size:0.8em;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.action-do li,.action-dont li{font-size:0.88em;margin:4px 0 4px 16px;color:var(--gray)}
+.concept-box{background:var(--dark);border-radius:10px;padding:24px 28px;margin:20px 0;color:#CCD0DC}
+.concept-box h3{font-family:var(--serif);color:var(--cyan);font-size:1.1em;margin-bottom:10px}
+.concept-box p{font-size:0.93em;margin-bottom:8px}
+.concept-box .diagram{font-family:var(--mono);font-size:0.9em;color:var(--amber);margin:12px 0;padding:12px;background:#0D0F16;border-radius:6px;text-align:center;line-height:2}
+.callout{padding:14px 20px;border-radius:8px;margin:16px 0;font-size:0.9em}
+.callout.cyan{background:#EAF8FA;border-left:4px solid var(--cyan)}.callout.coral{background:#FFF0EC;border-left:4px solid var(--coral)}.callout.amber{background:#FFF6E8;border-left:4px solid var(--amber)}.callout.green{background:#EEFAF2;border-left:4px solid var(--green)}
+.callout strong{font-weight:700}
+.scenario{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin:16px 0}
+.scenario h4{font-family:var(--serif);font-size:1.05em;color:var(--dark);margin-bottom:8px}
+.scenario .tag{display:inline-block;font-size:0.72em;font-weight:700;padding:3px 10px;border-radius:4px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.scenario .tag.migration{background:#EAF8FA;color:var(--cyan-d)}
+.scenario .tag.troubleshoot{background:#FFF0EC;color:var(--coral)}
+.scenario .tag.daily{background:#FFF6E8;color:var(--amber-d)}
+.footer{text-align:center;padding:32px 0;color:var(--lgray);font-size:0.82em}.footer .brand{color:var(--cyan);font-weight:700}
+@media(max-width:600px){.hero{padding:32px 16px}.hero h1{font-size:1.6em}.sec-header{flex-direction:column;align-items:flex-start;gap:8px}.sec-action{flex-direction:column;gap:8px}.sql-block{padding:14px 12px}.sql-code{font-size:0.8em}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="badge">GUIDES &amp; SOPs</div>
+  <h1>Database Links Made Easy</h1>
+  <div class="sub">Connect databases. Move data. Troubleshoot across environments.</div>
+  <div class="meta">Phase 5 — Work Like a Pro · Kudrant Lab</div>
+</div>
+<div class="container">
+<div class="intro">
+  <p><strong>What this is:</strong> A complete guide to Oracle database links — what they are, how to create them safely, when to use them for migrations and troubleshooting, and the security and performance pitfalls every DBA needs to know.</p>
+  <p><strong>Why it matters:</strong> Database links are one of the most common tools in real DBA work. They let you query, compare, and move data between databases without leaving your SQL session. Master them and you look effortless. Use them carelessly and you create security holes.</p>
+</div>
+
+<!-- SECTION 1: WHAT IS A DB LINK -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">1</div>
+    <div class="sec-info"><h2>What Is a Database Link?</h2><div class="note">The concept in plain English</div></div>
+  </div>
+
+  <div class="concept-box">
+    <h3>The Simple Explanation</h3>
+    <p>A database link is a bridge between two Oracle databases. It lets you sit in Database A and query tables in Database B as if they were local. One connection, two databases.</p>
+    <div class="diagram">
+      YOUR SESSION ──→ DATABASE A ══DB LINK══&gt; DATABASE B<br>
+      (you are here) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (local) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (remote)
+    </div>
+    <p>You reference remote tables by adding <strong>@link_name</strong> after the table name:</p>
+    <p style="font-family:var(--mono);color:var(--amber)">SELECT * FROM employees@REMOTE_DB;</p>
+    <p>That's it. The link handles the connection, authentication, and data transport behind the scenes.</p>
+  </div>
+</div>
+
+<!-- SECTION 2: TYPES OF DB LINKS -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">2</div>
+    <div class="sec-info"><h2>Types of Database Links</h2><div class="note">Know which one to use and why</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sec-why"><strong>There are three types.</strong> The difference matters for security — choosing the wrong type is one of the most common DBA mistakes.</div>
+    <div class="sql-block">
+      <div class="sql-label">Type 1 — Private database link (recommended)</div>
+      <div class="sql-code"><span class="cm">-- Only the user who created it can use it</span>
+<span class="cm">-- This is the safest and most common type</span>
+<span class="kw">CREATE DATABASE LINK</span> <span class="fn">remote_db</span>
+    <span class="kw">CONNECT TO</span> <span class="fn">remote_user</span> <span class="kw">IDENTIFIED BY</span> <span class="str">"password"</span>
+    <span class="kw">USING</span> <span class="str">'REMOTE_TNS_ALIAS'</span>;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Type 2 — Public database link (use with caution)</div>
+      <div class="sql-code"><span class="cm">-- ANY user in the database can use this link</span>
+<span class="cm">-- ⚠️ Security risk: everyone gets access through one stored credential</span>
+<span class="kw">CREATE PUBLIC DATABASE LINK</span> <span class="fn">remote_db</span>
+    <span class="kw">CONNECT TO</span> <span class="fn">remote_user</span> <span class="kw">IDENTIFIED BY</span> <span class="str">"password"</span>
+    <span class="kw">USING</span> <span class="str">'REMOTE_TNS_ALIAS'</span>;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Type 3 — Connected user link (uses current credentials)</div>
+      <div class="sql-code"><span class="cm">-- Connects to the remote DB using the CURRENT user's credentials</span>
+<span class="cm">-- Requires same username/password on both databases</span>
+<span class="kw">CREATE DATABASE LINK</span> <span class="fn">remote_db</span>
+    <span class="kw">USING</span> <span class="str">'REMOTE_TNS_ALIAS'</span>;</div>
+    </div>
+    <div class="sec-action">
+      <div class="action-do"><div class="tag">✅ Do</div><ul><li>Use PRIVATE links for most purposes — limited to the creating user</li><li>Use connected-user links when the same account exists on both sides</li><li>Document every link: who created it, why, what it connects to</li></ul></div>
+      <div class="action-dont"><div class="tag">🚫 Never</div><ul><li>Create PUBLIC links with stored credentials unless absolutely required and approved</li><li>Use DBA or SYS credentials in a database link</li><li>Create links with passwords that are shared or easy to guess</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: CREATING SAFELY -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">3</div>
+    <div class="sec-info"><h2>Creating a Database Link — Step by Step</h2><div class="note">The safe, production-ready way</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sec-why"><strong>Before you create:</strong> Confirm you have a valid TNS entry for the remote database, you know the credentials for the remote account, and you have an approved reason for the link. Never create links "just in case."</div>
+    <div class="sql-block">
+      <div class="sql-label">Step 1 — Verify TNS connectivity to the remote database</div>
+      <div class="sql-code"><span class="cm"># From the server hosting your local database, test the TNS alias</span>
+tnsping <span class="fn">REMOTE_TNS_ALIAS</span>
+
+<span class="cm"># If tnsping works, you can connect. If not, fix tnsnames.ora first.</span></div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Step 2 — Create the link</div>
+      <div class="sql-code"><span class="cm">-- Create a private link with a meaningful name</span>
+<span class="kw">CREATE DATABASE LINK</span> <span class="fn">prod_reporting_link</span>
+    <span class="kw">CONNECT TO</span> <span class="fn">report_reader</span> <span class="kw">IDENTIFIED BY</span> <span class="str">"SecureP@ss2026!"</span>
+    <span class="kw">USING</span> <span class="str">'REPORTING_DB'</span>;
+
+<span class="cm">-- Naming convention recommendation:
+-- [purpose]_[target]_link
+-- Examples: prod_reporting_link, migration_source_link, hr_data_link</span></div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Step 3 — Test the link immediately</div>
+      <div class="sql-code"><span class="cm">-- Simple test: query a known table on the remote side</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">dual</span>@<span class="fn">prod_reporting_link</span>;
+
+<span class="cm">-- If this returns one row, your link works.
+-- If it errors, check: TNS alias, credentials, listener on remote, firewall.</span></div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Step 4 — Verify the link exists</div>
+      <div class="sql-code"><span class="cm">-- List your database links</span>
+<span class="kw">SELECT</span> <span class="fn">db_link</span>, <span class="fn">username</span>, <span class="fn">host</span>, <span class="fn">created</span>
+<span class="kw">FROM</span> user_db_links;
+
+<span class="cm">-- List ALL links (DBA view)</span>
+<span class="kw">SELECT</span> <span class="fn">owner</span>, <span class="fn">db_link</span>, <span class="fn">username</span>, <span class="fn">host</span>, <span class="fn">created</span>
+<span class="kw">FROM</span> dba_db_links
+<span class="kw">ORDER BY</span> <span class="fn">owner</span>, <span class="fn">db_link</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: QUERYING ACROSS DATABASES -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">4</div>
+    <div class="sec-info"><h2>Querying Across Databases</h2><div class="note">The everyday use cases</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sec-why"><strong>Key syntax:</strong> Append <strong>@link_name</strong> to any remote table reference. Everything else is standard SQL.</div>
+    <div class="sql-block">
+      <div class="sql-label">Basic queries over a database link</div>
+      <div class="sql-code"><span class="cm">-- Query a remote table</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">hr</span>.<span class="fn">employees</span>@<span class="fn">remote_db</span>;
+
+<span class="cm">-- Query with a WHERE clause</span>
+<span class="kw">SELECT</span> <span class="fn">employee_id</span>, <span class="fn">last_name</span>, <span class="fn">salary</span>
+<span class="kw">FROM</span> <span class="fn">hr</span>.<span class="fn">employees</span>@<span class="fn">remote_db</span>
+<span class="kw">WHERE</span> <span class="fn">department_id</span> = 10;
+
+<span class="cm">-- Join local and remote tables</span>
+<span class="kw">SELECT</span> l.<span class="fn">order_id</span>, l.<span class="fn">order_date</span>, r.<span class="fn">customer_name</span>
+<span class="kw">FROM</span> <span class="fn">local_orders</span> l
+<span class="kw">JOIN</span> <span class="fn">customers</span>@<span class="fn">remote_db</span> r <span class="kw">ON</span> l.<span class="fn">customer_id</span> = r.<span class="fn">customer_id</span>;
+
+<span class="cm">-- Count rows on a remote table (useful for verification)</span>
+<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> <span class="fn">schema</span>.<span class="fn">table_name</span>@<span class="fn">remote_db</span>;
+
+<span class="cm">-- Compare row counts between local and remote (migration verification)</span>
+<span class="kw">SELECT</span>
+    (<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> <span class="fn">schema</span>.<span class="fn">my_table</span>) <span class="kw">AS</span> local_count,
+    (<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> <span class="fn">schema</span>.<span class="fn">my_table</span>@<span class="fn">remote_db</span>) <span class="kw">AS</span> remote_count
+<span class="kw">FROM</span> dual;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Create a synonym for cleaner code</div>
+      <div class="sql-code"><span class="cm">-- Instead of typing @remote_db every time, create a synonym</span>
+<span class="kw">CREATE SYNONYM</span> <span class="fn">remote_employees</span> <span class="kw">FOR</span> <span class="fn">hr</span>.<span class="fn">employees</span>@<span class="fn">remote_db</span>;
+
+<span class="cm">-- Now query it cleanly</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">remote_employees</span>;
+
+<span class="cm">-- Clean up when done</span>
+<span class="kw">DROP SYNONYM</span> <span class="fn">remote_employees</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: MIGRATIONS -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">5</div>
+    <div class="sec-info"><h2>Using Database Links for Migrations</h2><div class="note">Move data between databases</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sec-why"><strong>When to use links for migration:</strong> Database links are ideal for moving smaller datasets, reference tables, lookup data, or for incremental sync between databases. For full schema migrations, Data Pump (expdp/impdp) is usually faster. Links shine for targeted, surgical data movement.</div>
+    <div class="sql-block">
+      <div class="sql-label">Scenario: Copy a table from source to target</div>
+      <div class="sql-code"><span class="cm">-- Create the link to the source database</span>
+<span class="kw">CREATE DATABASE LINK</span> <span class="fn">migration_source</span>
+    <span class="kw">CONNECT TO</span> <span class="fn">migration_user</span> <span class="kw">IDENTIFIED BY</span> <span class="str">"MigrateP@ss!"</span>
+    <span class="kw">USING</span> <span class="str">'SOURCE_DB'</span>;
+
+<span class="cm">-- Copy a table (structure + data) from source to target</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">employees_copy</span> <span class="kw">AS</span>
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">hr</span>.<span class="fn">employees</span>@<span class="fn">migration_source</span>;
+
+<span class="cm">-- Verify row counts match</span>
+<span class="kw">SELECT</span>
+    (<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> <span class="fn">employees_copy</span>) <span class="kw">AS</span> target_count,
+    (<span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> <span class="fn">hr</span>.<span class="fn">employees</span>@<span class="fn">migration_source</span>) <span class="kw">AS</span> source_count
+<span class="kw">FROM</span> dual;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Scenario: Insert new/changed rows (incremental sync)</div>
+      <div class="sql-code"><span class="cm">-- Insert rows that exist in source but not in target</span>
+<span class="kw">INSERT INTO</span> <span class="fn">orders</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">orders</span>@<span class="fn">migration_source</span> r
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> 1 <span class="kw">FROM</span> <span class="fn">orders</span> l
+    <span class="kw">WHERE</span> l.<span class="fn">order_id</span> = r.<span class="fn">order_id</span>
+);
+<span class="kw">COMMIT</span>;
+
+<span class="cm">-- Merge: insert new rows AND update changed rows in one statement</span>
+<span class="kw">MERGE INTO</span> <span class="fn">customers</span> tgt
+<span class="kw">USING</span> (<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">customers</span>@<span class="fn">migration_source</span>) src
+<span class="kw">ON</span> (tgt.<span class="fn">customer_id</span> = src.<span class="fn">customer_id</span>)
+<span class="kw">WHEN MATCHED THEN UPDATE SET</span>
+    tgt.<span class="fn">customer_name</span> = src.<span class="fn">customer_name</span>,
+    tgt.<span class="fn">email</span> = src.<span class="fn">email</span>,
+    tgt.<span class="fn">last_updated</span> = <span class="fn">SYSDATE</span>
+<span class="kw">WHEN NOT MATCHED THEN INSERT</span>
+    (<span class="fn">customer_id</span>, <span class="fn">customer_name</span>, <span class="fn">email</span>, <span class="fn">last_updated</span>)
+    <span class="kw">VALUES</span> (src.<span class="fn">customer_id</span>, src.<span class="fn">customer_name</span>, src.<span class="fn">email</span>, <span class="fn">SYSDATE</span>);
+<span class="kw">COMMIT</span>;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Scenario: Compare data between source and target after migration</div>
+      <div class="sql-code"><span class="cm">-- Find rows in source that are missing from target</span>
+<span class="kw">SELECT</span> <span class="fn">order_id</span> <span class="kw">FROM</span> <span class="fn">orders</span>@<span class="fn">migration_source</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> <span class="fn">order_id</span> <span class="kw">FROM</span> <span class="fn">orders</span>;
+
+<span class="cm">-- Find rows in target that shouldn't be there (extra rows)</span>
+<span class="kw">SELECT</span> <span class="fn">order_id</span> <span class="kw">FROM</span> <span class="fn">orders</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> <span class="fn">order_id</span> <span class="kw">FROM</span> <span class="fn">orders</span>@<span class="fn">migration_source</span>;
+
+<span class="cm">-- Compare checksums for data integrity verification</span>
+<span class="kw">SELECT</span>
+    <span class="fn">SUM</span>(<span class="fn">ORA_HASH</span>(<span class="fn">employee_id</span> || <span class="fn">last_name</span> || <span class="fn">salary</span>)) <span class="kw">AS</span> local_hash
+<span class="kw">FROM</span> <span class="fn">employees</span>;
+
+<span class="kw">SELECT</span>
+    <span class="fn">SUM</span>(<span class="fn">ORA_HASH</span>(<span class="fn">employee_id</span> || <span class="fn">last_name</span> || <span class="fn">salary</span>)) <span class="kw">AS</span> remote_hash
+<span class="kw">FROM</span> <span class="fn">employees</span>@<span class="fn">migration_source</span>;</div>
+    </div>
+    <div class="sec-action">
+      <div class="action-do"><div class="tag">✅ Migration do's</div><ul><li>Always verify row counts after copying</li><li>Use MINUS to find missing/extra rows</li><li>COMMIT in batches for large data moves (not all at once)</li><li>Drop the migration link when you're done — don't leave it dangling</li></ul></div>
+      <div class="action-dont"><div class="tag">🚫 Migration don'ts</div><ul><li>Don't use links for very large tables (millions of rows) — Data Pump is faster</li><li>Don't leave migration links active after the migration is complete</li><li>Don't skip verification — "it ran without errors" is not the same as "the data is correct"</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: TROUBLESHOOTING -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">6</div>
+    <div class="sec-info"><h2>Using Database Links for Troubleshooting</h2><div class="note">Compare, diagnose, verify across environments</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sec-why"><strong>Why this matters:</strong> In real DBA work, you constantly need to compare things between databases — is the same table structure in production as it is in test? Does the dev database have the same row count? Did the schema change get applied everywhere? Database links let you answer these questions in one SQL session.</div>
+    <div class="sql-block">
+      <div class="sql-label">Compare table structures between databases</div>
+      <div class="sql-code"><span class="cm">-- Compare columns: do both databases have the same table structure?</span>
+<span class="kw">SELECT</span> <span class="fn">column_name</span>, <span class="fn">data_type</span>, <span class="fn">data_length</span>
+<span class="kw">FROM</span> all_tab_columns
+<span class="kw">WHERE</span> <span class="fn">table_name</span> = <span class="str">'EMPLOYEES'</span> <span class="kw">AND</span> <span class="fn">owner</span> = <span class="str">'HR'</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> <span class="fn">column_name</span>, <span class="fn">data_type</span>, <span class="fn">data_length</span>
+<span class="kw">FROM</span> all_tab_columns@<span class="fn">prod_link</span>
+<span class="kw">WHERE</span> <span class="fn">table_name</span> = <span class="str">'EMPLOYEES'</span> <span class="kw">AND</span> <span class="fn">owner</span> = <span class="str">'HR'</span>;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Compare row counts across all tables in a schema</div>
+      <div class="sql-code"><span class="cm">-- Compare local vs remote row counts for all tables in a schema</span>
+<span class="cm">-- Useful after a migration or refresh to verify completeness</span>
+<span class="kw">SELECT</span>
+    l.<span class="fn">table_name</span>,
+    l.<span class="fn">num_rows</span> <span class="kw">AS</span> local_rows,
+    r.<span class="fn">num_rows</span> <span class="kw">AS</span> remote_rows,
+    l.<span class="fn">num_rows</span> - r.<span class="fn">num_rows</span> <span class="kw">AS</span> difference
+<span class="kw">FROM</span> all_tables l
+<span class="kw">JOIN</span> all_tables@<span class="fn">prod_link</span> r
+    <span class="kw">ON</span> l.<span class="fn">table_name</span> = r.<span class="fn">table_name</span>
+    <span class="kw">AND</span> l.<span class="fn">owner</span> = r.<span class="fn">owner</span>
+<span class="kw">WHERE</span> l.<span class="fn">owner</span> = <span class="str">'HR'</span>
+    <span class="kw">AND</span> l.<span class="fn">num_rows</span> != r.<span class="fn">num_rows</span>
+<span class="kw">ORDER BY</span> <span class="fn">ABS</span>(l.<span class="fn">num_rows</span> - r.<span class="fn">num_rows</span>) <span class="kw">DESC</span>;
+
+<span class="cm">-- Note: num_rows comes from statistics (DBMS_STATS)
+-- For exact counts, you'd query COUNT(*) per table</span></div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Check if an object exists in one database but not the other</div>
+      <div class="sql-code"><span class="cm">-- Objects in local but NOT in remote (was something missed?)</span>
+<span class="kw">SELECT</span> <span class="fn">object_name</span>, <span class="fn">object_type</span>
+<span class="kw">FROM</span> all_objects
+<span class="kw">WHERE</span> <span class="fn">owner</span> = <span class="str">'HR'</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> <span class="fn">object_name</span>, <span class="fn">object_type</span>
+<span class="kw">FROM</span> all_objects@<span class="fn">prod_link</span>
+<span class="kw">WHERE</span> <span class="fn">owner</span> = <span class="str">'HR'</span>;
+
+<span class="cm">-- Compare invalid objects across databases</span>
+<span class="kw">SELECT</span> <span class="fn">object_name</span>, <span class="fn">object_type</span>, <span class="fn">status</span>
+<span class="kw">FROM</span> all_objects
+<span class="kw">WHERE</span> <span class="fn">owner</span> = <span class="str">'HR'</span> <span class="kw">AND</span> <span class="fn">status</span> = <span class="str">'INVALID'</span>;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Compare user privileges between databases</div>
+      <div class="sql-code"><span class="cm">-- Privileges the user has locally but NOT on the remote database</span>
+<span class="kw">SELECT</span> <span class="fn">privilege</span> <span class="kw">FROM</span> dba_sys_privs
+<span class="kw">WHERE</span> <span class="fn">grantee</span> = <span class="str">'APP_USER'</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> <span class="fn">privilege</span> <span class="kw">FROM</span> dba_sys_privs@<span class="fn">prod_link</span>
+<span class="kw">WHERE</span> <span class="fn">grantee</span> = <span class="str">'APP_USER'</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: TROUBLESHOOTING DB LINKS THEMSELVES -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">7</div>
+    <div class="sec-info"><h2>Troubleshooting Database Link Problems</h2><div class="note">When the link itself breaks</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sec-why"><strong>Common issues:</strong> Links can stop working for several reasons — credential changes, network issues, listener problems, or TNS misconfigurations. Here's how to diagnose each.</div>
+    <div class="sql-block">
+      <div class="sql-label">Problem: ORA-02019 — Connection description for remote database not found</div>
+      <div class="sql-code"><span class="cm">-- The TNS alias in the link doesn't resolve</span>
+<span class="cm">-- Check: does the TNS alias exist on this server?</span>
+<span class="cm"># tnsping REMOTE_TNS_ALIAS</span>
+
+<span class="cm">-- Fix: add or correct the entry in tnsnames.ora on the LOCAL server</span>
+<span class="cm">-- The link uses the LOCAL server's tnsnames.ora, not your client's</span></div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Problem: ORA-01017 — Invalid username/password over DB link</div>
+      <div class="sql-code"><span class="cm">-- The remote password was changed but the link still has the old one</span>
+<span class="cm">-- Fix: drop and recreate the link with the new password</span>
+<span class="kw">DROP DATABASE LINK</span> <span class="fn">remote_db</span>;
+<span class="kw">CREATE DATABASE LINK</span> <span class="fn">remote_db</span>
+    <span class="kw">CONNECT TO</span> <span class="fn">remote_user</span> <span class="kw">IDENTIFIED BY</span> <span class="str">"NewPassword!"</span>
+    <span class="kw">USING</span> <span class="str">'REMOTE_TNS_ALIAS'</span>;
+
+<span class="cm">-- Note: you cannot ALTER a database link — you must drop and recreate</span></div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Problem: ORA-02068 — Integrity constraint violation over DB link</div>
+      <div class="sql-code"><span class="cm">-- A DML operation over the link failed due to constraints on the remote side</span>
+<span class="cm">-- Check what constraints exist on the remote table</span>
+<span class="kw">SELECT</span> <span class="fn">constraint_name</span>, <span class="fn">constraint_type</span>, <span class="fn">status</span>
+<span class="kw">FROM</span> all_constraints@<span class="fn">remote_db</span>
+<span class="kw">WHERE</span> <span class="fn">table_name</span> = <span class="str">'TARGET_TABLE'</span>;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Problem: Performance — queries over the link are slow</div>
+      <div class="sql-code"><span class="cm">-- Check if the optimizer is pulling the entire remote table locally</span>
+<span class="kw">EXPLAIN PLAN FOR</span>
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">large_table</span>@<span class="fn">remote_db</span>
+    <span class="kw">WHERE</span> <span class="fn">id</span> = 12345;
+<span class="kw">SELECT</span> * <span class="kw">FROM TABLE</span>(<span class="fn">DBMS_XPLAN.DISPLAY</span>);
+
+<span class="cm">-- If you see "REMOTE" in the plan, the filter runs remotely (good)
+-- If you see a full table access locally, Oracle pulled all rows first (bad)</span>
+
+<span class="cm">-- Hint to force remote execution</span>
+<span class="kw">SELECT</span> <span class="cm">/*+ DRIVING_SITE(r) */</span> *
+<span class="kw">FROM</span> <span class="fn">large_table</span>@<span class="fn">remote_db</span> r
+<span class="kw">WHERE</span> r.<span class="fn">id</span> = 12345;</div>
+    </div>
+    <div class="sql-block">
+      <div class="sql-label">Closing stuck DB link sessions</div>
+      <div class="sql-code"><span class="cm">-- Check for open DB link connections (in-doubt transactions)</span>
+<span class="kw">SELECT</span> <span class="fn">db_link</span>, <span class="fn">in_transaction</span>, <span class="fn">update_sent</span>
+<span class="kw">FROM</span> v$dblink;
+
+<span class="cm">-- Close all database links in the current session</span>
+<span class="kw">ALTER SESSION CLOSE DATABASE LINK</span> <span class="fn">remote_db</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 8: PERFORMANCE AND SECURITY -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">8</div>
+    <div class="sec-info"><h2>Performance & Security Pitfalls</h2><div class="note">What trips up most DBAs</div></div>
+  </div>
+
+  <div class="scenario">
+    <span class="tag daily">Performance</span>
+    <h4>Pitfall: Joining large local and remote tables</h4>
+    <p>When you join a local table with a remote table, Oracle may pull the entire remote table across the network before applying the join. For large tables, this is devastatingly slow.</p>
+    <p><strong>Fix:</strong> Use the DRIVING_SITE hint to force the join to execute on the side with the larger table. Or filter the remote data first in a subquery to reduce what crosses the network.</p>
+  </div>
+
+  <div class="scenario">
+    <span class="tag daily">Performance</span>
+    <h4>Pitfall: Running DML (INSERT/UPDATE/DELETE) over links</h4>
+    <p>DML over database links involves distributed transactions and two-phase commits. This is slower than local DML and adds complexity. Large batch inserts over a link can be extremely slow.</p>
+    <p><strong>Fix:</strong> For large data movement, use Data Pump (expdp/impdp) instead. Use links for targeted, smaller operations — not bulk loads.</p>
+  </div>
+
+  <div class="scenario">
+    <span class="tag troubleshoot">Security</span>
+    <h4>Pitfall: Public links with stored DBA credentials</h4>
+    <p>A public database link with stored credentials means every user in your database can access the remote database using those credentials. If those credentials have DBA-level access on the remote side, you've just given every user DBA access to another database.</p>
+    <p><strong>Fix:</strong> Use private links. Use a dedicated read-only account for the link credentials. Never store DBA or SYS passwords in a link.</p>
+  </div>
+
+  <div class="scenario">
+    <span class="tag troubleshoot">Security</span>
+    <h4>Pitfall: Orphaned links after projects end</h4>
+    <p>Links created for a migration or project get forgotten. They sit there for years with stored credentials, potentially to databases that have changed or been repurposed. This is a security audit finding waiting to happen.</p>
+    <p><strong>Fix:</strong> Audit database links quarterly. Drop any link that's no longer needed. Document why every active link exists.</p>
+  </div>
+
+  <div class="callout coral">
+    <strong>Security audit query — run this quarterly:</strong>
+  </div>
+
+  <div class="sec-body">
+    <div class="sql-block">
+      <div class="sql-label">Audit all database links in the database</div>
+      <div class="sql-code"><span class="cm">-- Find all links, who created them, and what they connect to</span>
+<span class="kw">SELECT</span>
+    <span class="fn">owner</span>,
+    <span class="fn">db_link</span>,
+    <span class="fn">username</span> <span class="kw">AS</span> remote_user,
+    <span class="fn">host</span> <span class="kw">AS</span> remote_host,
+    <span class="fn">created</span>
+<span class="kw">FROM</span> dba_db_links
+<span class="kw">ORDER BY</span> <span class="fn">created</span>;
+
+<span class="cm">-- Find PUBLIC links (highest risk)</span>
+<span class="kw">SELECT</span> <span class="fn">db_link</span>, <span class="fn">username</span>, <span class="fn">host</span>, <span class="fn">created</span>
+<span class="kw">FROM</span> dba_db_links
+<span class="kw">WHERE</span> <span class="fn">owner</span> = <span class="str">'PUBLIC'</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 9: DROPPING LINKS -->
+<div class="section">
+  <div class="sec-header">
+    <div class="sec-num">9</div>
+    <div class="sec-info"><h2>Dropping a Database Link</h2><div class="note">Clean up when you're done</div></div>
+  </div>
+  <div class="sec-body">
+    <div class="sql-block">
+      <div class="sql-label">Drop links properly</div>
+      <div class="sql-code"><span class="cm">-- Drop a private link (must be the owner)</span>
+<span class="kw">DROP DATABASE LINK</span> <span class="fn">remote_db</span>;
+
+<span class="cm">-- Drop a public link (requires DROP PUBLIC DATABASE LINK privilege)</span>
+<span class="kw">DROP PUBLIC DATABASE LINK</span> <span class="fn">remote_db</span>;
+
+<span class="cm">-- Verify it's gone</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> dba_db_links
+<span class="kw">WHERE</span> <span class="fn">db_link</span> = <span class="str">'REMOTE_DB'</span>;</div>
+    </div>
+    <div class="sec-action">
+      <div class="action-do"><div class="tag">✅ Always</div><ul><li>Drop migration links the day the migration is verified complete</li><li>Drop project-specific links when the project ends</li><li>Audit for orphaned links quarterly</li></ul></div>
+      <div class="action-dont"><div class="tag">🚫 Never</div><ul><li>Leave links active "just in case" — that's how security holes age into audit findings</li><li>Drop a link without checking if any active processes depend on it</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<div class="callout cyan">
+  <strong>Quick reference — when to use links vs Data Pump:</strong><br>
+  <strong>Use a database link:</strong> small datasets, targeted queries, comparing data, incremental sync, troubleshooting across databases.<br>
+  <strong>Use Data Pump:</strong> full schema export/import, large table migration, moving millions of rows, database cloning.
+</div>
+
+<div class="callout amber">
+  <strong>The three rules of database links:</strong> (1) Use private links, not public. (2) Use read-only credentials, not DBA. (3) Drop the link when you're done with it. Follow these three and you'll never have a link-related security finding.
+</div>
+</div>
+<div class="footer"><span class="brand">KUDRANT LAB</span> · Database Links Made Easy · Phase 5 — Work Like a Pro</div>
+</body>
+</html>
